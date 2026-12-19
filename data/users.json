@@ -1,0 +1,4 @@
+[
+  {"id": "user_001", "permissions": ["service_desk:ticket.read", "service_desk:ticket.create"]},
+  {"id": "user_002", "permissions": ["service_desk:ticket.read"]}
+]

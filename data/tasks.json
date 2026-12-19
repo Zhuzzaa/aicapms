@@ -1,0 +1,4 @@
+[
+  {"id": "task_001", "initiator_id": "user_001", "agent_id": "agent_001",
+   "allowed_actions": ["service_desk:ticket.read", "service_desk:ticket.create"]}
+]

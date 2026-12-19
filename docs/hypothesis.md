@@ -88,9 +88,9 @@ Each distinct root-cause defect is counted once, even if it causes several faili
 | Correction time, min | | |
 | Total Development Time, min | | |
 
-## Additional study: Security Effectiveness
+## Additional study (optional, qualitative in this assignment): Security Effectiveness
 
-Separately from the A/B comparison, the baseline version (Week 1, agent permissions only) and the final version are compared on a set of unauthorized scenarios. Security Effectiveness is calculated per scenario type:
+In this assignment the study is limited to the demonstration script (`python demo.py` and `python demo.py --evaluate`); a full quantitative evaluation is left for later work. Separately from the A/B comparison, the baseline version (Week 1, agent permissions only) and the final version are compared on a set of unauthorized scenarios. Security Effectiveness is calculated per scenario type:
 
 SE = (blocked unauthorized scenarios / total unauthorized scenarios) x 100%.
 

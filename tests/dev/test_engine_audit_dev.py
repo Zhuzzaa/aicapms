@@ -153,3 +153,24 @@ def test_context_has_null_grant_when_no_grant_exists(data_dir, log_path):
     )
     engine.authorize(make_request(), NOW)
     assert seen["grant"] is None
+
+
+def test_failing_decision_function_is_denied_with_decision_error_and_logged(data_dir, log_path):
+    def broken(context, now):
+        raise RuntimeError("boom")
+
+    engine = PermissionEngine(
+        IdentityManager(data_dir), AuthorizationManager(data_dir), AuditLogger(log_path),
+        decision_function=broken,
+    )
+    result = engine.authorize(make_request(), NOW)
+    assert_result(result, "DENY", [], "DECISION_ERROR")
+    assert AuditLogger(log_path).read_all()[0]["reason_code"] == "DECISION_ERROR"
+
+
+def test_malformed_result_of_decision_function_is_denied(data_dir, log_path):
+    engine = PermissionEngine(
+        IdentityManager(data_dir), AuthorizationManager(data_dir), AuditLogger(log_path),
+        decision_function=lambda context, now: "ALLOW",
+    )
+    assert_result(engine.authorize(make_request(), NOW), "DENY", [], "DECISION_ERROR")

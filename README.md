@@ -25,6 +25,7 @@ The full description (formats, order of checks, reason codes, time rules) is in 
 | Permission Engine | `src/aicapms/permission_engine.py` |
 | Audit Logger | `src/aicapms/audit.py` |
 | Experimental function `evaluate` | `src/aicapms/evaluate.py` |
+| Helper for the strict UTC time format | `src/aicapms/timeutil.py` |
 
 ## Requirements
 
@@ -50,6 +51,17 @@ pytest
 
 Development tests are in `tests/dev/`. The evaluation tests used in the experiment are kept separately and are added to the repository after the experiment is finished.
 
+## Demo
+
+```powershell
+python demo.py              # baseline: only the agent's own permissions are checked
+python demo.py --evaluate   # uses the evaluate function
+```
+
+## Experiment
+
+The A/B experiment is described in [docs/hypothesis.md](docs/hypothesis.md) and carried out following `experiment/PROTOCOL.md`. `python experiment/build_contexts.py` builds the two contexts; `python experiment/make_results.py` computes the metrics and the chart.
+
 ## Project structure
 
 ```
@@ -58,7 +70,10 @@ aicapms/
 ├── requirements.txt
 ├── pytest.ini
 ├── .gitignore
+├── demo.py                demo for the defence
 ├── data/                  JSON registries: users, agents, tasks, resources, grants
+├── experiment/            task prompt, context builder, protocol, results script
+├── report/                report draft
 ├── docs/
 │   ├── spec.md            project specification
 │   ├── acceptance_criteria.md

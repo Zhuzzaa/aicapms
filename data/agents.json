@@ -1,0 +1,6 @@
+[
+  {"id": "agent_001", "status": "ACTIVE", "trust_level": 2,
+   "permissions": ["service_desk:ticket.read", "service_desk:ticket.create", "service_desk:ticket.delete"]},
+  {"id": "agent_002", "status": "INACTIVE", "trust_level": 1,
+   "permissions": ["service_desk:ticket.read"]}
+]

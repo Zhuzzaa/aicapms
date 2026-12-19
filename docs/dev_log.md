@@ -1,9 +1,78 @@
-## Запись 1 — Проектирование концепции
-- **Task:** выбор проекта и проектирование архитектуры AICAPMS
-- **Acceptance criteria:** согласованная архитектура, определён экспериментальный объект (evaluate)
-- **AI tool and model:** (название ассистента и версия модели)
-- **AI approach:** Code Review / обсуждение дизайна (проектирование без генерации кода)
-- **Context:** текст задания, тема диссертации
-- **Times:** implementation __ мин, verification __ мин, correction __ мин
-- **Defects found:** —
-- **Decision and verification:** выбрана концепция AICAPMS; идея обсуждалась с ИИ, затем уточнена и проверена мной самостоятельно
+# Development Log
+
+Approaches selected for the later efficiency comparison: **Code Generation** (AI writes source code) and **Code Review** (AI analyses existing code).
+
+Rules: times are your real measurements (use a stopwatch). Replace every `FILL` before submitting. Never estimate retroactively and never edit a time to make the results look better.
+
+---
+
+## Entry 1: Choice of project and architecture
+
+- **Task:** choose a project connected to the thesis and design its architecture (components, data formats, experimental function).
+- **Acceptance criteria:** at least 3 interacting components; one isolated function that can be generated in two context configurations; every rule defined unambiguously.
+- **AI tool and model:** Claude Sonnet 5.5 (claude.ai chat). Some drafts were also produced by another AI assistant and pasted into the chat for review. FILL: name of the other assistant and its model, if you used one.
+- **Approach:** design discussion and critique (outside the two compared approaches).
+- **Context:** the assignment text; the thesis topic.
+- **Times:** implementation FILL min, verification FILL min, correction FILL min.
+- **Defects found:** several design flaws were found by review, for example: the agent's request carried its own permissions (forged input), unclear source of the task scope, missing link between the action and the resource, interface of the experiment not fixed.
+- **Decision and verification:** design accepted after the flaws were fixed; checked by reading the rules back against the assignment.
+
+## Entry 2: Specification, hypothesis, README
+
+- **Task:** write docs/spec.md, docs/hypothesis.md, README.md.
+- **Acceptance criteria:** all formats, order of checks, reason codes and time rules are stated unambiguously and identically for Context A and B.
+- **AI tool and model:** Claude Sonnet 5.5 (claude.ai chat), drafted by the AI and reviewed by me.
+- **Approach:** Code Generation (documents).
+- **Context:** the agreed design notes.
+- **Times:** implementation FILL min, verification FILL min, correction FILL min.
+- **Defects found:** FILL (for example: missing registry file format and the `decision_function` parameter, added later; failure of the decision function not specified, added later as `DECISION_ERROR`).
+- **Decision and verification:** specification v1 committed and tagged `spec-v1`. FILL: record here any later change of the specification, with the commit id.
+
+## Entry 3: Acceptance criteria and development tests
+
+- **Task:** write acceptance criteria (draft), development tests, and a worksheet for private evaluation tests.
+- **Acceptance criteria:** at least 8 verifiable criteria; at least 6 development tests (2 typical, 2 boundary, 2 invalid); evaluation tests different from development tests and never shown to the AI.
+- **AI tool and model:** Claude Sonnet 5.5 (claude.ai chat). The criteria and development tests were drafted by the AI; I reviewed and edited them. FILL: what you changed.
+- **Approach:** Code Generation (tests).
+- **Context:** docs/spec.md.
+- **Times:** implementation FILL min, verification FILL min, correction FILL min.
+- **Defects found:** FILL.
+- **Decision and verification:** tests checked against the specification by hand; run with pytest on my computer (FILL result). The evaluation tests were written by me alone and are kept outside the repository.
+
+## Entry 4: Infrastructure (Identity Manager, Authorization Manager, Audit Logger, Permission Engine)
+
+- **Task:** implement the four components, sample registries and demo script; the experimental function `evaluate` stays a stub.
+- **Acceptance criteria:** AC-01 to AC-06 (see docs/acceptance_criteria.md); all development tests except `test_evaluate_dev.py` pass.
+- **AI tool and model:** Claude Sonnet 5.5 (claude.ai chat), code written by the AI from the specification and the development tests.
+- **Approach:** Code Generation.
+- **Context:** docs/spec.md, tests/dev/*.py.
+- **Times:** implementation FILL min, verification FILL min (running pytest on my computer, reading the code), correction FILL min.
+- **Defects found:** before the baseline commit, one gap in the specification was found: behaviour when the decision function fails or returns a malformed result was not defined; the code now returns `DENY / DECISION_ERROR` and two tests were added. FILL: any other defects you found while running pytest and reading the code.
+- **Decision and verification:** baseline accepted after `pytest` run on my computer (FILL: number of tests passed and failed; failures are expected only in `test_evaluate_dev.py`). Baseline commit: FILL (`git rev-parse HEAD`), tag `baseline-v1`.
+
+## Entry 5 (optional): Code review of the baseline
+
+- **Task:** ask an AI assistant to review `permission_engine.py` and `authorization.py` for defects.
+- **AI tool and model:** FILL.
+- **Approach:** Code Review.
+- **Context:** the two source files.
+- **Times / defects / decision:** FILL. If you skip this entry, say so; you still need at least one Code Review entry later in the course for the comparison.
+
+## Entry 6: Experiment A (minimal context)
+
+- **Task:** generate `evaluate` with Context A.
+- **AI tool and model:** FILL (exact model and version), date and time FILL, new chat, memory off.
+- **Approach:** Code Generation.
+- **Context:** experiment/contexts/context_A.md.
+- **Times:** implementation FILL min, verification FILL min, correction FILL min.
+- **Defects found:** FILL (root causes with categories).
+- **Decision and verification:** FILL (commit ids of the original and corrected versions).
+
+## Entry 7: Experiment B (extended context)
+
+Same fields as Entry 6, context: experiment/contexts/context_B.md.
+
+## Entry 8: Selection and integration
+
+- **Task:** choose the better solution, integrate it, run all tests, tag `final-v1`.
+- **Decision and verification:** FILL (criterion used, test results, commit id).

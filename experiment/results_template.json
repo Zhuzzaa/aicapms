@@ -1,0 +1,18 @@
+{
+  "total_tests": null,
+  "A": {
+    "passed_tests": null,
+    "defects": [],
+    "implementation_min": null,
+    "verification_min": null,
+    "correction_min": null
+  },
+  "B": {
+    "passed_tests": null,
+    "defects": [],
+    "implementation_min": null,
+    "verification_min": null,
+    "correction_min": null
+  },
+  "_how_to_fill_defects": "One entry per ROOT-CAUSE defect: {\"id\": \"D1\", \"category\": \"Logic|Format|Integration\", \"description\": \"...\", \"failing_tests\": [\"E3\", \"E4\"]}. Several failing tests with the same root cause are ONE defect. If a solution has no defects, leave the list empty (and passed_tests equals total_tests)."
+}
