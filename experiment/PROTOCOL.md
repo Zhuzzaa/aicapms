@@ -12,7 +12,7 @@
   git add .
   git commit -m "Baseline prototype (Week 1)"
   git tag baseline-v1
-  git rev-parse HEAD        # запиши этот идентификатор в журнал и отчёт
+  git rev-parse HEAD        # запиши этот идентификатор в журнал и отчёт ff5a648deb9a9841515788ab2cd86c854c90995a
   ```
 - [ ] Тексты контекстов собраны на базовом коммите:
   ```powershell

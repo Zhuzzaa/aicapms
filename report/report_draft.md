@@ -78,7 +78,7 @@ The project context consists of: the specification (`docs/spec.md`) with formats
 | Permission Engine | Validates the request, loads trusted data, builds the context, calls the decision function and logs the result. In baseline mode it checks only the agent's own permissions. |
 | Audit Logger | Writes one JSON record per decision. |
 
-The experimental function `evaluate` was deliberately left as a stub that raises `NotImplementedError`. The baseline version was committed as `[[FILL: commit id]]` (tag `baseline-v1`).
+The experimental function `evaluate` was deliberately left as a stub that raises `NotImplementedError`. The baseline version was committed as `ff5a648deb9a9841515788ab2cd86c854c90995a` (tag `baseline-v1`).
 
 ### 3.3 Demonstration of the baseline
 

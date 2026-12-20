@@ -48,7 +48,7 @@ Rules: times are your real measurements (use a stopwatch). Replace every `FILL` 
 - **Context:** docs/spec.md, tests/dev/*.py.
 - **Times:** implementation FILL min, verification FILL min (running pytest on my computer, reading the code), correction FILL min.
 - **Defects found:** before the baseline commit, one gap in the specification was found: behaviour when the decision function fails or returns a malformed result was not defined; the code now returns `DENY / DECISION_ERROR` and two tests were added. FILL: any other defects you found while running pytest and reading the code.
-- **Decision and verification:** baseline accepted after `pytest` run on my computer (FILL: number of tests passed and failed; failures are expected only in `test_evaluate_dev.py`). Baseline commit: FILL (`git rev-parse HEAD`), tag `baseline-v1`.
+- **Decision and verification:** baseline accepted after `pytest` run on my computer (FILL: number of tests passed and failed; failures are expected only in `test_evaluate_dev.py`). Baseline commit: ff5a648deb9a9841515788ab2cd86c854c90995a, tag `baseline-v1`.
 
 ## Entry 5 (optional): Code review of the baseline
 
