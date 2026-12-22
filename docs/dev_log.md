@@ -46,9 +46,9 @@ Rules: times are your real measurements (use a stopwatch). Replace every `FILL` 
 - **AI tool and model:** Claude Sonnet 5.5 (claude.ai chat), code written by the AI from the specification and the development tests.
 - **Approach:** Code Generation.
 - **Context:** docs/spec.md, tests/dev/*.py.
-- **Times:** implementation FILL min, verification FILL min (running pytest on my computer, reading the code), correction FILL min.
+- **Times:** isn't measured 
 - **Defects found:** before the baseline commit, one gap in the specification was found: behaviour when the decision function fails or returns a malformed result was not defined; the code now returns `DENY / DECISION_ERROR` and two tests were added. FILL: any other defects you found while running pytest and reading the code.
-- **Decision and verification:** baseline accepted after `pytest` run on my computer (FILL: number of tests passed and failed; failures are expected only in `test_evaluate_dev.py`). Baseline commit: ff5a648deb9a9841515788ab2cd86c854c90995a, tag `baseline-v1`.
+- **Decision and verification:** baseline accepted after `pytest` run on my computer (Ran pytest tests/dev: 14 failed, 27 passed. The 14 failures are all in test_evaluate_dev.py and are expected: evaluate is still a stub (NotImplementedError). All other development tests pass (test_identity_dev.py, test_authorization_dev.py, test_engine_audit_dev.py).). Baseline commit: ff5a648deb9a9841515788ab2cd86c854c90995a, tag `baseline-v1`.
 
 ## Entry 5 (optional): Code review of the baseline
 
