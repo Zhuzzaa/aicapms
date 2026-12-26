@@ -61,12 +61,12 @@ Rules: times are your real measurements (use a stopwatch). Replace every `FILL` 
 ## Entry 6: Experiment A (minimal context)
 
 - **Task:** generate `evaluate` with Context A.
-- **AI tool and model:** FILL (exact model and version), date and time FILL, new chat, memory off.
+- **AI tool and model:** GPT-6 Luna, date and time 26.12.2026 11:25, new chat, memory off.
 - **Approach:** Code Generation.
 - **Context:** experiment/contexts/context_A.md.
-- **Times:** implementation FILL min, verification FILL min, correction FILL min.
-- **Defects found:** FILL (root causes with categories).
-- **Decision and verification:** FILL (commit ids of the original and corrected versions).
+- **Times:** implementation 1 min, verification 12 sec, correction 0 min.
+- **Defects found:** None (тесты прошли все 10).
+- **Decision and verification:** pytest дал 10 passed, 0 failed. Оригинал закоммичен на exp-a как 482d056 (это полный хэш, тот же что в git log). Вывод тестов: C:\Users\User\Desktop\eval_output_A.txt. Исправлений нет, код не менялся.
 
 ## Entry 7: Experiment B (extended context)
 
