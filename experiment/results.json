@@ -1,0 +1,17 @@
+{
+  "total_tests": 10,
+  "A": {
+    "passed_tests": 10,
+    "defects": [],
+    "implementation_min": 1,
+    "verification_min": 0.75,
+    "correction_min": 0
+  },
+  "B": {
+    "passed_tests": 10,
+    "defects": [],
+    "implementation_min": 1,
+    "verification_min": 0.75,
+    "correction_min": 0
+  }
+}
