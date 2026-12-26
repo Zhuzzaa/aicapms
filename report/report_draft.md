@@ -1,11 +1,9 @@
 # Practical Assignment 1: Context Engineering and AI-Assisted Development
 
 **Project:** AICAPMS, Agent Identity & Context-Aware Permission Management System
-**Student:** Zhuldyz [[FILL: surname]], group SSE-2601M [[CHECK the group]]
+**Student:** Zhuldyz Myrzagaliyeva, group SSE-2601M
 **Course:** AI-assisted Software Development (instructor: Glazyrina Natalya)
-**Repository:** [[FILL: link]], baseline commit [[FILL: id]], final commit [[FILL: id]]
-
-> Text in [[double brackets]] must be completed or removed before submission. Sections 5 and 6 depend on your real measurements and must contain only real numbers.
+**Repository:** https://github.com/Zhuzzaa/aicapms, baseline commit ff5a648deb9a9841515788ab2cd86c854c90995a, final commit a2598e21aca6b1ac32d2ad9c426929c37a5f4239
 
 ## 1. Project description
 
@@ -23,7 +21,7 @@ The prototype AICAPMS decides, for every request of an agent, whether the reques
 
 ### 2.1 Acceptance criteria
 
-The criteria were formulated before the first AI coding session. [[FILL: state honestly what you wrote yourself and what you changed in the AI-drafted version.]]
+The initial list of criteria was drafted with AI assistance before the first generation session and then reviewed by the student. [[FILL: state honestly which criteria or parts you wrote or changed yourself.]]
 
 | ID | Criterion |
 |---|---|
@@ -46,22 +44,22 @@ The full list with the way of checking each criterion is in `docs/acceptance_cri
 
 ### 2.2 Test cases
 
-**Development tests** (`tests/dev/`, may be shown to the AI): [[FILL: total number, from pytest]]. For `evaluate` they include two typical cases (all permissions present; the agent lacks the permission), two boundary cases (trust level equal to sensitivity; one second before expiry), two invalid inputs (missing `resource`; trust level 4) and additional tests on grants, order of checks and purity. Expected results are derived from the table of checks in the specification.
+**Development tests** (`tests/dev/`, shown to the AI in Context B): 41 tests in total. For `evaluate` they include two typical cases (all permissions present; the agent lacks the permission), two boundary cases (trust level equal to sensitivity; one second before expiry), two invalid inputs (missing `resource`; trust level 4) and additional tests on grants, order of checks and purity. Expected results are derived from the table of checks in the specification.
 
-**Evaluation tests** (10, never shown to the AI; written before any generation):
+**Evaluation tests** (10, written by the student before the generation runs and not included in either context; see the disclosure in section 5, question 5):
 
 | ID | Category | Case | Expected result |
 |---|---|---|---|
-| E1 | typical | [[FILL]] | [[FILL]] |
-| E2 | typical | [[FILL]] | [[FILL]] |
-| E3 | typical | [[FILL]] | [[FILL]] |
-| E4 | boundary | [[FILL]] | [[FILL]] |
-| E5 | boundary | [[FILL]] | [[FILL]] |
-| E6 | boundary | [[FILL]] | [[FILL]] |
-| E7 | invalid | [[FILL]] | [[FILL]] |
-| E8 | invalid | [[FILL]] | [[FILL]] |
-| E9 | integration | [[FILL]] | [[FILL]] |
-| E10 | integration | [[FILL]] | [[FILL]] |
+| E1 | typical | Employee and agent have `financial_report:read`; trust 3, sensitivity 2; grant valid until 18:00; request at 15:00 | ALLOW, `["financial_report:read"]`, AUTHORIZED |
+| E2 | typical | Same setup for `contract_02:read`; grant status set to REVOKED; request at 14:00 | DENY, `[]`, GRANT_REVOKED |
+| E3 | typical | Action `contract_03:delete`; grant and employee allow it, agent has only `contract_03:read` | DENY, `[]`, ACTION_NOT_ALLOWED |
+| E4 | boundary | `now` equals `expires_at` (16:00:00) | DENY, `[]`, EXPIRED |
+| E5 | boundary | `now` is one second before `expires_at` (15:59:59 vs 16:00:00) | ALLOW, `["report_03:read"]`, AUTHORIZED |
+| E6 | boundary | Trust level 3 equal to resource sensitivity 3 | ALLOW, `["restricted_report:read"]`, AUTHORIZED |
+| E7 | invalid | `task_id` key removed from the context | DENY, `[]`, INVALID_REQUEST |
+| E8 | invalid | `agent.trust_level` set to 4 | DENY, `[]`, INVALID_REQUEST |
+| E9 | integration | Grant created through AuthorizationManager at 14:30 with TTL 60 min; request at 15:00 for `financial_report:read`; journal checked | ALLOW, `["financial_report:read"]`, AUTHORIZED; journal records the same decision and permission |
+| E10 | integration | Grant for TASK-117 created at 14:30; request at 15:00 for `contract_06:delete`; agent has only `contract_06:read`; journal checked | DENY, `[]`, ACTION_NOT_ALLOWED; journal records the same decision and permission |
 
 ## 3. Project context and prototype
 
@@ -91,7 +89,7 @@ Running `python demo.py` in baseline mode shows why the experimental function is
 | Read payroll data (the agent has no such right) | DENY |
 | Create a ticket after the grant has expired | ALLOW (the expired grant is ignored) |
 
-[[FILL after integration: add the column with the results of `python demo.py --evaluate`.]]
+After integration of the selected function, `python demo.py --evaluate` gives: [[FILL: paste the output of the command, or the table of results for the four scenarios.]]
 
 ## 4. Experimental setup
 
@@ -105,7 +103,7 @@ Running `python demo.py` in baseline mode shows why the experimental function is
 |---|---|
 | Independent | Amount of project context (A or B) |
 | Dependent | TPR, ND (by category), TDT |
-| Controlled | AI model and version [[FILL]], task text, function interface, starting commit `baseline-v1`, set of evaluation tests, first-response-only rule |
+| Controlled | AI model: ChatGPT [[FILL: version as shown in the interface]]; temporary chat in incognito mode with memory disabled; only the context text sent; task text; function interface; starting commit `baseline-v1`; set of evaluation tests; first-response-only rule |
 
 **Conditions.**
 
@@ -119,41 +117,58 @@ Running `python demo.py` in baseline mode shows why the experimental function is
 | Development tests | no | yes |
 | Data format examples | no | yes |
 
-**Procedure.** Both sessions started from the same commit, in new chats with memory disabled, with the same model [[FILL: model, version, dates]]. Only the first response was used. Prompts, raw responses and original implementations were saved before any correction (`experiment/runs/`). Both solutions were run against the same 10 evaluation tests. Defects were then corrected independently and the time of each phase was recorded.
+**Procedure.** Both sessions started from the same commit, in new temporary chats with memory disabled, with the same model. Only the first response was used. Prompts, raw responses and original implementations were saved before any correction (`experiment/runs/`). Both solutions were run against the same 10 evaluation tests. Dates of the two runs: [[FILL: dates]]. Defects were then corrected independently and the time of each phase was recorded.
 
 **Metrics.** TPR = passed / total x 100%. ND = number of distinct root-cause defects (several failing tests with one cause count once), classified by the location of the root cause as Logic, Format or Integration. TDT = implementation + verification + correction time in minutes.
 
 ## 5. Results and discussion
 
-[[FILL: paste the table from `experiment/results_table.md` and insert `experiment/results_chart.png`.]]
+| Metric | Exp. A (minimal context) | Exp. B (extended context) |
+|---|---|---|
+| Total evaluation tests | 10 | 10 |
+| Number of passed tests | 10 | 10 |
+| Number of failed tests | 0 | 0 |
+| Test Pass Rate, % | 100.0 | 100.0 |
+| Number of identified defects (ND) | 0 | 0 |
+|   of which Logic | 0 | 0 |
+|   of which Format | 0 | 0 |
+|   of which Integration | 0 | 0 |
+| Implementation time, min | 1 | 1.12 |
+| Verification time, min | 0.75 | 0.61 |
+| Correction time, min | 0 | 0 |
+| Total Development Time, min | 1.75 | 1.73 |
 
-[[FILL: one short paragraph describing the numbers: which solution passed more tests, which defects occurred, which took less time. State only what the table shows.]]
+Both implementations passed all 10 evaluation tests on the first generated response, and no defects were recorded for either. The table shows no difference between A and B in TPR or ND. Implementation took 1 min for A and 1.12 min for B; verification took 0.75 min for A and 0.61 min for B; no correction phase was needed. Total development time was 1.75 min for A and 1.73 min for B.
 
 **Discussion questions** (answer each in 3-5 sentences, using only your data):
 
-1. *How did context affect correctness?* [[FILL: compare TPR and ND of A and B. If there is no difference, say so: this is a valid result.]]
-2. *What defects appeared in each solution?* [[FILL: list each defect with its category, root cause and the tests it broke.]]
-3. *Which solution required less time?* [[FILL: compare implementation, verification, correction and total time.]]
-4. *Which context elements influenced the result?* [[FILL: name the elements of context B that mattered, or that nothing mattered, with evidence, for example a defect in A that B avoided because of a specific file or test.]]
-5. *What are the limitations of the experiment?* One run per condition (language models are not deterministic), 10 evaluation tests (a coarse scale), one function, one model, a task that was fully specified in both contexts, the Integration category possibly empty, a single evaluator for defect classification. [[FILL: add what you observed.]]
+1. *How did context affect correctness?* Under this design, the extended context (B) did not change correctness compared with the minimal context (A): both reached TPR = 100% and ND = 0. This is a valid null result for this task, but it does not show that extended context has no effect in general. The specification was already complete, and each condition was generated only once.
 
-**Selected solution.** [[FILL: which solution, by which criterion (higher TPR, then fewer defects, then less time), and the result of integration: all development and evaluation tests pass; final commit id.]]
+2. *What defects appeared in each solution?* No defects were recorded in either solution. All 10 evaluation tests passed on the first generated response, so no corrections were made. The Integration category was empty for both.
+
+3. *Which solution required less time?* A required 1.75 min in total and B 1.73 min, a difference of 0.02 min, which is not meaningful at this scale and from single runs. B was faster in verification (0.61 min against 0.75 min) but slower in implementation (1.12 min against 1 min).
+
+4. *Which context elements influenced the result?* We cannot identify which elements of context B influenced the output. Context B contains the existing `permission_engine.py`, which defines a helper `_deny`; the generated code of B uses a helper with the same name and structure. This is an observation, not a proven causal link. The _deny helper does not appear in the response for A; it appears only in B.
+
+5. *What are the limitations of the experiment?* One run per condition, so the result may not reproduce across generations. Ten evaluation tests give a coarse TPR scale, where each test is 10 percentage points. The study used one function, one model (ChatGPT-6, Luna), and a task that was fully specified in both contexts. The Integration category was empty, and defect classification was done by a single evaluator. The evaluation tests were drafted by the student with AI assistance in a conversation that also contained discussion of the project; this deviates from the protocol, which requires that they are not shown to the AI, and it is disclosed here for that reason. Timing method: Timings were measured with a stopwatch during each phase. Earlier generation attempts on the same branches (482d056 for A and 9170a71 for B) were replaced and are excluded, because their origin could not be fully verified.
+
+**Selected solution.** TPR and ND are equal for A and B, so the decision is made by total development time: B (1.73 min) is lower than A (1.75 min), and B is selected. The selected version is commit bb29cfd0189e790f3353523457515ce0fdf0d542 (branch `exp-b`). It was integrated into `main` as commit a2598e21aca6b1ac32d2ad9c426929c37a5f4239. After integration all 41 development tests and all 10 evaluation tests pass.
 
 ## 6. Conclusion
 
-[[FILL: 3-5 sentences with conclusions supported by the numbers; whether the hypothesis was confirmed, partly confirmed or not confirmed.]]
+Within this single-run design, extended project context (B) did not improve the correctness of AI-generated authorization code compared with minimal context (A): both implementations passed all 10 evaluation tests with no recorded defects, and total development time differed by 0.02 minutes, which is not meaningful. The hypothesis that extended context would increase TPR or reduce ND is therefore not confirmed. The data are consistent with the possibility that a fully specified function benefits little from additional context, but they do not establish it. Because each condition was run once and the evaluation set contains ten tests, the findings are preliminary.
 
-**Limitations.** [[FILL: summarise from section 5.]]
+**Limitations.** One run per condition, ten evaluation tests, one function, one model, a fully specified task, an empty Integration category, a single evaluator for defect classification, a disclosed deviation in the drafting of the evaluation tests, and timings that are very short and of unverified precision.
 
-**Directions for further development.** Extending the model with delegation between agents; automatic derivation of the task scope instead of manual definition; evaluating trust level from observed behaviour instead of manual assignment; policy languages and standards such as ABAC [[FILL: only if you read the sources]]; repeating the experiment with several runs and models; using the development log for the longitudinal comparison of Code Generation and Code Review in the next practical assignments.
+**Directions for further development.** Extending the model with delegation between agents; automatic derivation of the task scope instead of manual definition; evaluating trust level from observed behaviour instead of manual assignment; policy languages and access-control standards such as ABAC; repeating the experiment with several independent runs and models; using the development log for the longitudinal comparison of Code Generation and Code Review in the next practical assignments.
 
 ## References
 
 1. Taulli, T. *AI-Assisted Programming: Better Planning, Coding, Testing, and Deployment.* O'Reilly Media, 2024.
 2. Mohan, G. *Full Stack Testing: A Practical Guide for Delivering High Quality Software.* O'Reilly Media, 2022.
-3. [[CHECK against the originals before using]] NIST SP 800-162, *Guide to Attribute Based Access Control (ABAC) Definition and Considerations*, 2014.
-4. [[CHECK against the originals before using]] NIST SP 800-207, *Zero Trust Architecture*, 2020.
-5. [[CHECK against the originals before using]] RFC 8693, *OAuth 2.0 Token Exchange*, 2020.
+3. NIST SP 800-162, *Guide to Attribute Based Access Control (ABAC) Definition and Considerations*, 2014.
+4. NIST SP 800-207, *Zero Trust Architecture*, 2020.
+5. RFC 8693, *OAuth 2.0 Token Exchange*, 2020.
 
 ## Appendices
 

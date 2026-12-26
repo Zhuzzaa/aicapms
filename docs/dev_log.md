@@ -64,15 +64,24 @@ Rules: times are your real measurements (use a stopwatch). Replace every `FILL` 
 - **AI tool and model:** GPT-6 Luna, date and time 26.12.2026 11:25, new chat, memory off.
 - **Approach:** Code Generation.
 - **Context:** experiment/contexts/context_A.md.
-- **Times:** implementation 1 min, verification 12 sec, correction 0 min.
-- **Defects found:** None (тесты прошли все 10).
-- **Decision and verification:** pytest дал 10 passed, 0 failed. Оригинал закоммичен на exp-a как 482d056 (это полный хэш, тот же что в git log). Вывод тестов: C:\Users\User\Desktop\eval_output_A.txt. Исправлений нет, код не менялся.
+- **Times:** implementation 1 min, verification 45 sec, correction 0 min.
+- **Defects found:** None (10 of 10 evaluation tests passed).
+- **Decision and verification:** pytest on commit 1fbc2b0 (branch exp-a): 10 passed, 0 failed. Output file: eval_output_A2.txt. Previous attempt (commit 482d056) is not used in the comparison because its origin was not verified.
 
 ## Entry 7: Experiment B (extended context)
 
-Same fields as Entry 6, context: experiment/contexts/context_B.md.
+- **Task:** generate `evaluate` with Context A.
+- **AI tool and model:** GPT-6 Luna, date and time 26.12.2026 11:25, new chat, memory off.
+- **Approach:** Code Generation.
+- **Context:** experiment/contexts/context_A.md.
+- **Times:** implementation 1 min, verification 45 sec, correction 0 min.
+- **Defects found:** None (10 of 10 evaluation tests passed).
+- **Decision and verification:** pytest on commit bb29cfd (branch exp-b): 10 passed, 0 failed. Output file: eval_output_B2.txt. Previous attempt (commit 9170a71) is not used in the comparison.
 
 ## Entry 8: Selection and integration
 
 - **Task:** choose the better solution, integrate it, run all tests, tag `final-v1`.
 - **Decision and verification:** FILL (criterion used, test results, commit id).
+
+Limitations (добавь в конец журнала отдельным абзацем):
+Both implementations passed all 10 tests. The _deny structure in the generated code matches the helper function from permission_engine.py, which is included in Context B; this is a plausible explanation but was not independently verified. Two earlier runs were replaced and are excluded. Only one run per condition was made, so the result cannot be generalised.

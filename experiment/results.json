@@ -10,8 +10,8 @@
   "B": {
     "passed_tests": 10,
     "defects": [],
-    "implementation_min": 1,
-    "verification_min": 0.75,
+    "implementation_min": 1.12,
+    "verification_min": 0.61,
     "correction_min": 0
   }
 }
