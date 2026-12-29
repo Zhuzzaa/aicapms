@@ -26,11 +26,12 @@ The full description (formats, order of checks, reason codes, time rules) is in 
 | Audit Logger | `src/aicapms/audit.py` |
 | Experimental function `evaluate` | `src/aicapms/evaluate.py` |
 | Helper for the strict UTC time format | `src/aicapms/timeutil.py` |
+| Delegation Manager (Practical Assignment 2) | `src/aicapms/delegation/` |
 
 ## Requirements
 
-- Python 3.11 or newer
-- pytest (see `requirements.txt`)
+- Python 3.11 or newer (checked with 3.13.1 on Windows 11)
+- pytest 9.2.0 (exact versions of all packages are in `requirements.txt`)
 - Git
 
 ## Setup (Windows PowerShell)
@@ -51,7 +52,30 @@ pytest
 
 Development tests are in `tests/dev/`. The evaluation tests of the experiment are in `tests/eval/`; they were kept outside the repository until the experiment was finished.
 
-## Demo
+## Delegation Manager (Practical Assignment 2)
+
+An agent can delegate a part of its temporary rights to another agent. The whole chain is checked at every request, so a helper never has more rights than the delegator and loses them together with the delegator. No configuration is needed: the scripts work on temporary copies of `examples/delegation/data/`.
+
+```powershell
+python examples/delegation/observe_prototype.py   # the problem in the prototype of Assignment 1
+python examples/delegation/verify.py AC-06        # one acceptance criterion, step by step
+python examples/delegation/verify.py              # all 20 criteria, writes docs/pa2/verification_results.md
+pytest tests/delegation                           # tests of the module
+python examples/delegation/mutation_check.py      # do the tests notice deliberate errors? (up to a minute)
+```
+
+Use in code:
+
+```python
+manager = DelegationManager(data_dir, IdentityManager(data_dir), AuthorizationManager(data_dir),
+                            DelegationJournal(journal_path))
+manager.delegate({"delegator_id": "agent_001", "delegatee_id": "agent_003", "task_id": "task_001",
+                  "actions": ["service_desk:ticket.read"], "ttl_minutes": 30}, now)
+manager.authorize({"initiator_id": "user_001", "agent_id": "agent_003", "task_id": "task_001",
+                   "resource_id": "service_desk", "requested_action": "ticket.read"}, now)
+```
+
+## Demo of Practical Assignment 1
 
 ```powershell
 python demo.py              # baseline: only the agent's own permissions are checked
@@ -60,7 +84,7 @@ python demo.py --evaluate   # uses the evaluate function
 
 ## Experiment
 
-The A/B experiment is described in [docs/hypothesis.md](docs/hypothesis.md) and carried out following `experiment/PROTOCOL.md`. `python experiment/build_contexts.py` builds the two contexts; `python experiment/make_results.py` computes the metrics and the chart.
+The A/B experiment is described in [docs/hypothesis.md](docs/hypothesis.md) and carried out following `experiment/PROTOCOL.md`. `python experiment/build_contexts.py` builds the two contexts; `python experiment/make_results.py` computes the metrics and the chart (the chart needs `pip install matplotlib`).
 
 ## Project structure
 
@@ -73,15 +97,19 @@ aicapms/
 ├── demo.py                demo for the defence
 ├── data/                  JSON registries: users, agents, tasks, resources, grants
 ├── experiment/            task prompt, context builder, protocol, results script
-├── report/                report draft
+├── examples/delegation/   input data, acceptance scenarios and check scripts of Assignment 2
+├── report/                reports of both assignments
 ├── docs/
 │   ├── spec.md            project specification
 │   ├── acceptance_criteria.md
 │   ├── hypothesis.md      hypothesis and experimental design
-│   └── dev_log.md         development log
+│   ├── dev_log.md         development log
+│   └── pa2/               specification, ADR, diagram, threat model, results
 ├── src/aicapms/           source code
 └── tests/
-    └── dev/               development tests
+    ├── dev/               development tests
+    ├── eval/              evaluation tests of the A/B experiment
+    └── delegation/        tests of the Delegation Manager
 ```
 
 ## Documentation
@@ -91,6 +119,16 @@ aicapms/
 - [Hypothesis and experimental design](docs/hypothesis.md)
 - [Development log](docs/dev_log.md)
 
+Practical Assignment 2:
+
+- [Report (PDF)](report/pa2_report.pdf)
+- [Module specification](docs/pa2/specification.md)
+- [Architecture Decision Record](docs/pa2/ADR-001-delegation-chain.md)
+- [Architecture diagram](docs/pa2/architecture.md)
+- [Threat model](docs/pa2/threat_model.md)
+- [Verification results](docs/pa2/verification_results.md)
+- [AI prompts and decisions](docs/pa2/ai_prompts.md)
+
 ## Status
 
-Work in progress. The initial prototype (Week 1) is being built; the function `evaluate` is a stub until the experiment (Week 2).
+Practical Assignments 1 and 2 are complete. `evaluate` is the function selected in the experiment (tag `final-v1`).

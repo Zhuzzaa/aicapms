@@ -110,3 +110,43 @@ Entries 9 to 13 describe one working session of 29.12.2026 with Claude Code (mod
   5. requirements.txt was saved in UTF-16; converted to UTF-8 with the same versions.
   6. results_table.md and the chart did not match results.json; the regenerated versions are now committed. The measurements themselves were not changed.
 - **Decision and verification:** 52 tests pass (42 development, 10 evaluation).
+
+## Entry 10: Specification of the Delegation Manager (Practical Assignment 2, stages 1 to 3)
+
+- **Task:** observe the prototype, write the requirements, clarify them, define acceptance criteria.
+- **AI tool and model:** Claude Code, Claude Opus 5.6.
+- **Approach:** Code Generation (documents). The assistant prepared the draft and the questions; the student chose the module and decided how it handles excess actions and revocation (docs/pa2/ai_prompts.md).
+- **Context:** the repository and the results of the prototype run (examples/delegation/observe_prototype.py).
+- **Times:** not measured separately.
+- **Defects found:** ambiguities C-1 to C-5 in the draft requirements.
+- **Decision and verification:** specification committed before the code (commit 80084d8, tag `pa2-spec-v1`).
+
+## Entry 11: Architecture and implementation (stages 4 to 6)
+
+- **Task:** compare two architecture options, implement the selected one.
+- **AI tool and model:** Claude Code, Claude Opus 5.6.
+- **Approach:** Code Generation.
+- **Context:** docs/pa2/specification.md, the source code of Practical Assignment 1.
+- **Times:** about 7 minutes between commits 80084d8 (16:34:08) and 67c956d (16:41:28). This includes the ADR, the code, the tests, the checks and the correction of Entry 12; the phases were not measured separately.
+- **Defects found:** see Entry 12.
+- **Decision and verification:** option B, the chain is checked at every request (ADR-001). All 20 acceptance criteria passed at the first run.
+
+## Entry 12: Review and correction of the module
+
+- **Task:** compare the code with the specification and check the quality of the tests.
+- **AI tool and model:** Claude Code, Claude Opus 5.6.
+- **Approach:** Code Review.
+- **Context:** the code of the module, the specification.
+- **Times:** included in Entry 11.
+- **Defects found:** (1) `DELEGATE` records in the journal had no chain, although FR-11 requires it; the acceptance criteria had not detected this. (2) The tests did not notice 4 of 21 deliberate errors in the code.
+- **Decision and verification:** a failing test was written for (1), then the code was corrected. Four test cases were added for (2); all 21 errors are noticed now. Complete run: 108 tests passed, 20 of 20 criteria passed.
+
+## Entry 13: Threat model, diagram and report
+
+- **Task:** write the threat model, the architecture description, the report and the notes for the defence.
+- **AI tool and model:** Claude Code, Claude Opus 5.6.
+- **Approach:** Code Generation (documents).
+- **Context:** the code and the verification results.
+- **Times:** not measured separately.
+- **Defects found:** none recorded.
+- **Decision and verification:** every threat is linked to a component, a control and an existing check. Remaining risks are listed in docs/pa2/threat_model.md.

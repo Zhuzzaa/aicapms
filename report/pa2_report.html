@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Practical Assignment 2 Report</title>
+<style>
+@page{size:A4;margin:20mm 18mm 18mm 22mm;@bottom-center{content:counter(page);font:10pt "Times New Roman",serif}}
+@page:first{@bottom-center{content:""}}
+body{font:11.5pt/1.32 "Times New Roman",serif;color:#111;margin:0}
+h1{font-size:15pt;margin:16pt 0 6pt;break-after:avoid}h2{font-size:12.5pt;margin:11pt 0 4pt;break-after:avoid}
+p{margin:0 0 6pt;text-align:justify}ul{margin:0 0 6pt;padding-left:18pt}li{margin-bottom:2pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 9pt;font-size:9.8pt;line-height:1.22}
+th,td{border:.6pt solid #777;padding:2.6pt 4.5pt;vertical-align:top;text-align:left}th{background:#e9eef4}tr{break-inside:avoid}thead{display:table-header-group}
+code{font:9.2pt Consolas,monospace;overflow-wrap:anywhere}pre{font:8.1pt/1.3 Consolas,monospace;background:#f4f5f7;border:.6pt solid #ccc;padding:5pt 7pt;white-space:pre-wrap;break-inside:avoid;margin:4pt 0 9pt}
+.cap{font-size:10pt;margin:6pt 0 2pt;font-weight:bold;text-align:left;break-after:avoid}.fig{break-inside:avoid;margin:6pt 0}.fig img{width:100%}
+.title{height:245mm;display:flex;flex-direction:column;justify-content:center;text-align:center;break-after:page}.title p{text-align:center;margin:4pt 0}.title .big{font-size:19pt;font-weight:bold;margin:10pt 0}.title .mid{font-size:13.5pt}
+</style></head><body>
+<section class="title">
+<p class="mid">AI-Assisted Software Development</p><p class="mid">Practical Assignment 2</p>
+<p class="big">Specification-Driven Software Development:<br>Delegation Manager for Autonomous AI Agents</p>
+<p class="mid">Project: AICAPMS, Agent Identity &amp; Context-Aware Permission Management System</p>
+<p style="margin-top:40pt">Student: Zhuldyz Myrzagaliyeva, group SSE-2601M</p><p>Instructor: Glazyrina Natalya</p>
+<p>Repository: https://github.com/Zhuzzaa/aicapms</p><p style="margin-top:40pt">2026</p></section>
+
+<h1 style="margin-top:0">1. Project and Module Description</h1>
+<p>AICAPMS is a research prototype for a master's thesis on the identification and authorization of autonomous AI agents in corporate systems. For every request of an agent it decides whether the action is allowed. The initiating user, the agent and the current task must all allow the action, the temporary permission (Access Grant) must be valid, and the trust level of the agent must be sufficient for the resource.</p>
+<p>In Practical Assignment 1 every task belonged to exactly one agent. In practice an agent often passes a part of its work to another agent. The prototype was therefore run on this situation: <code>agent_001</code> works on <code>task_001</code> and needs the help of <code>agent_003</code>, which only has to read tickets.</p>
+<p class="cap">Table 1. Observations on the prototype (<code>examples/delegation/observe_prototype.py</code>)</p>
+<table><thead><tr><th style="width:6%">#</th><th>Input</th><th style="width:22%">Actual result</th><th>Problem</th></tr></thead><tbody>
+<tr><td>O-1</td><td><code>agent_003</code> requests <code>ticket.read</code> for the task of <code>agent_001</code></td><td><code>DENY / GRANT_MISMATCH</code></td><td>A legitimate helper and an intruder get the same answer</td></tr>
+<tr><td>O-2</td><td>Workaround: <code>agent_003</code> gets its own task and grant. The grant of <code>agent_001</code> is then revoked</td><td><code>agent_001</code>: <code>DENY</code><br><code>agent_003</code>: <code>ALLOW</code></td><td>The main agent is stopped, but its helper continues to work</td></tr></tbody></table>
+<p>O-2 is a security problem, and it defined the main requirement: a helper must never have more rights than the delegator and must lose them together with the delegator. The <b>Delegation Manager</b> developed in this assignment lets an agent delegate a part of its temporary rights within a task and decides on the requests of all agents in the resulting chain.</p>
+
+<h1>2. Specification and Acceptance Criteria</h1>
+<p>The full specification is in <code>docs/pa2/specification.md</code>. It was committed before the code of the module (commit 80084d8, tag <code>pa2-spec-v1</code>; the code follows in commit 67c956d).</p>
+<h2>2.1 Inputs and outputs</h2>
+<table><thead><tr><th style="width:17%">Operation</th><th>Input</th><th>Output</th></tr></thead><tbody>
+<tr><td><code>delegate</code></td><td>Delegator, delegatee, task, list of actions, time in minutes</td><td><code>CREATED</code> or <code>REJECTED</code>, reason code, record, list of excess actions, chain</td></tr>
+<tr><td><code>authorize</code></td><td>Initiator, agent, task, resource, action</td><td><code>ALLOW</code> or <code>DENY</code>, granted actions, reason code, chain, agent whose link failed</td></tr>
+<tr><td><code>revoke</code></td><td>Identifier of a delegation (administrator only)</td><td><code>true</code> or <code>false</code></td></tr></tbody></table>
+<p>A <i>chain</i> is the path from the root grant to an agent; the root grant and each delegation are its <i>links</i>.</p>
+<h2>2.2 Requirements</h2>
+<table><thead><tr><th style="width:9%">ID</th><th>Requirement (shortened)</th></tr></thead><tbody>
+<tr><td>FR-1</td><td>A holder of a valid grant or delegation can delegate actions of the task to another active agent.</td></tr>
+<tr><td>FR-2</td><td>Delegated actions must be a subset of the effective actions of the delegator. Otherwise nothing is created, and all excess actions are listed.</td></tr>
+<tr><td>FR-3</td><td>A delegation expires at the earliest of the requested time, 60 minutes and the expiry of the delegator's chain.</td></tr>
+<tr><td>FR-4, FR-5</td><td>At most 2 delegations in a chain; no agent appears in a chain twice.</td></tr>
+<tr><td>FR-6</td><td>An agent has at most one live delegation within a task.</td></tr>
+<tr><td>FR-7</td><td>A request is allowed only if <code>evaluate</code> allows it for every link and agent of the chain.</td></tr>
+<tr><td>FR-8</td><td>A revocation takes effect for all agents below it at their next request.</td></tr>
+<tr><td>FR-9</td><td>A holder of the root grant gets the same result as in Practical Assignment 1.</td></tr>
+<tr><td>FR-10</td><td>Malformed requests and damaged records never lead to access.</td></tr>
+<tr><td>FR-11</td><td>Every result adds exactly one record to the journal.</td></tr>
+<tr><td>NFR-1</td><td>Reproducibility: the same data and time give identical results for any order of the requested actions.</td></tr>
+<tr><td>NFR-2</td><td>Editing the actions or the time of a stored delegation gives no more rights than the other links allow.</td></tr>
+<tr><td>NFR-3, 4, 5</td><td>The rules can be tested without files; the decision code of Assignment 1 is unchanged; a failed write does not damage the stored data.</td></tr></tbody></table>
+<h2>2.3 Clarification with an AI assistant</h2>
+<p>Claude Code (model Claude Opus 5.6) was used to prepare the draft and to find statements with more than one reasonable meaning. The questions and decisions are in <code>docs/pa2/ai_prompts.md</code>.</p>
+<p class="cap">Table 2. Clarified requirements decided by the student</p>
+<table><thead><tr><th>Original statement</th><th>Question and example</th><th>Clarified requirement</th></tr></thead><tbody>
+<tr><td>A delegated permission must not exceed the permission of the delegator</td><td><code>agent_001</code> may read and create, but asks to delegate read, create and delete. Is <code>delete</code> dropped, or is the request rejected?</td><td>The whole request is rejected, and <code>delete</code> is returned in the list of excess actions (FR-2)</td></tr>
+<tr><td>Revoking a grant also revokes delegated rights</td><td>The grant is revoked at 09:10, the delegation is valid until 09:30. What does the helper get at 09:11?</td><td><code>DENY</code> at the next request (FR-8)</td></tr></tbody></table>
+<p>The first clarification changes the expected result. With the original wording, a delegation with two actions would also have been correct. With the new wording only the rejection is correct, and AC-03 checks it. Three further clarifications were proposed by the assistant: a longer time is shortened, rights from two delegators are not added up, and every agent in the chain must pass the trust check.</p>
+<h2>2.4 Acceptance criteria</h2>
+<p>There are 20 criteria: 9 for normal, 4 for boundary and 7 for invalid conditions. They are listed with their results in Table 5; the exact inputs are in section 6 of the specification.</p>
+
+<h1>3. Architecture Decision</h1>
+<p>The full record is in <code>docs/pa2/ADR-001-delegation-chain.md</code>. The question was where the limits of a delegation are enforced.</p>
+<ul><li><b>Option A, self-contained grant.</b> The limits are calculated once, at creation, and stored as an ordinary grant for the helper. Components: Delegation Issuer, existing Permission Engine, Revocation Service that finds and updates derived grants.</li>
+<li><b>Option B, linked chain.</b> A delegation stores its own limits and a link to its parent. The whole chain is checked at every request. Components: Manager, Request Validator, Delegation Store, Chain Resolver, Policy, Journal.</li></ul>
+<p class="cap">Table 3. Comparison of the options</p>
+<table><thead><tr><th style="width:25%">Criterion</th><th>Option A</th><th>Option B</th></tr></thead><tbody>
+<tr><td>Revocation at the next request (FR-8)</td><td>All derived grants must be found and rewritten; an interruption leaves some active</td><td>One record changes, every chain through it fails</td></tr>
+<tr><td>Delegator deactivated or trusted less (FR-7)</td><td>Not seen, because the helper's grant does not mention the delegator</td><td>Seen, because the current record of every agent is checked</td></tr>
+<tr><td>Edited record (NFR-2)</td><td>Limited only by the user and the helper</td><td>Limited by all other links</td></tr>
+<tr><td>Existing code (NFR-4)</td><td>A second grant for a task would replace the first one, so the code must change</td><td>No changes, separate file</td></tr>
+<tr><td>Work per request</td><td>One <code>evaluate</code> call</td><td>Up to three calls</td></tr>
+<tr><td>Implementation effort</td><td>Fewer components</td><td>More components and a record format with links</td></tr></tbody></table>
+<p><b>Decision: option B.</b> FR-7 and FR-8 need current information about everyone above the requesting agent. Option A copies this information and would need a mechanism to keep the copies up to date. <b>Benefit:</b> one revoked record stops the whole branch. <b>Accepted limitation:</b> every decision needs access to the store, and the work grows with the length of the chain, which is why FR-4 limits it. Option A would be better if a resource had to decide without access to the central store, for example with a signed token; revocation would then be delayed.</p>
+<div class="fig"><img src="../docs/pa2/architecture.svg" alt="Architecture diagram"><p class="cap">Figure 1. Components, data flows and trust boundaries of the Delegation Manager</p></div>
+
+<h1>4. Threat Model</h1>
+<p>The assumed attacker is an agent that can send any request, or someone who can edit <code>delegations.json</code>. The first trust boundary is crossed by agent requests, the second by stored records.</p>
+<p class="cap">Table 4. Threats and security controls (<code>docs/pa2/threat_model.md</code>)</p>
+<table><thead><tr><th style="width:6%">ID</th><th>Threat</th><th style="width:15%">Component</th><th>Possible consequence</th><th>Security control</th><th style="width:12%">Verified by</th></tr></thead><tbody>
+<tr><td>T-1</td><td>An agent delegates actions that it cannot use itself</td><td>Manager, Policy</td><td>The helper does what is forbidden to the user</td><td>Subset check against the effective actions</td><td>AC-03</td></tr>
+<tr><td>T-2</td><td>A request carries its own permissions or has a wrong structure</td><td>Request Validator</td><td>Forged data is used, or the module fails</td><td>Only known fields are copied after a type check</td><td>AC-14, 19</td></tr>
+<tr><td>T-3</td><td>A stored delegation is edited</td><td>Store, Policy</td><td>More rights or a longer time</td><td>All links are checked at every request</td><td>AC-16</td></tr>
+<tr><td>T-4</td><td>Damaged records or links that do not fit together</td><td>Store, Chain Resolver</td><td>A decision on wrong data</td><td>Check of every record and link; <code>DENY</code> on any problem</td><td>AC-15</td></tr>
+<tr><td>T-5</td><td>A helper works after its delegator was stopped</td><td>Chain Resolver, Policy</td><td>Access after revocation (O-2)</td><td>Current state is read at every request</td><td>AC-06, 07, 12, 20</td></tr>
+<tr><td>T-6</td><td>An agent with low trust uses a trusted agent</td><td>Policy</td><td>The trust check is bypassed</td><td>Every agent must pass the check</td><td>AC-11</td></tr>
+<tr><td>T-7</td><td>Long or circular chains</td><td>Manager, Chain Resolver</td><td>Unclear origin of rights, endless loop</td><td>Length limit, no repeated agents</td><td>AC-08, 09, 15</td></tr>
+<tr><td>T-8</td><td>Text in a request forges a journal record</td><td>Journal</td><td>A false <code>ALLOW</code> in the journal</td><td>One JSON line per record with escaped line breaks</td><td>AC-18, component test</td></tr></tbody></table>
+<p>The control for T-3 is the candidate for Practical Assignment 5. Remaining risks are listed in section 6.</p>
+
+<h1>5. Implementation and Verification</h1>
+<h2>5.1 Diagram and code</h2>
+<table><thead><tr><th style="width:24%">Component</th><th style="width:32%">Code in <code>src/aicapms/delegation/</code></th><th>Main elements</th></tr></thead><tbody>
+<tr><td>Manager</td><td><code>manager.py</code></td><td><code>DelegationManager.delegate</code>, <code>authorize</code>, <code>revoke</code></td></tr>
+<tr><td>Request Validator</td><td><code>request_validator.py</code></td><td><code>clean_delegation_request</code>, <code>clean_access_request</code></td></tr>
+<tr><td>Chain Resolver</td><td><code>chain_resolver.py</code></td><td><code>ChainResolver.resolve</code></td></tr>
+<tr><td>Policy</td><td><code>policy.py</code></td><td><code>effective_actions</code>, <code>delegation_expiry</code>, <code>dead_link</code>, <code>decide</code></td></tr>
+<tr><td>Delegation Store</td><td><code>store.py</code></td><td><code>DelegationStore.load</code>, <code>add</code>, <code>revoke</code></td></tr>
+<tr><td>Journal</td><td><code>journal.py</code></td><td><code>DelegationJournal.write</code></td></tr></tbody></table>
+<p>Reused from Practical Assignment 1 without changes: <code>evaluate.py</code>, <code>authorization.py</code>, <code>identity.py</code>. The module uses only the standard library of Python.</p>
+<h2>5.2 Working scenario</h2>
+<p>AC-06 repeats the situation of observation O-2 with the new module. The helper is now stopped together with the main agent. Command: <code>python examples/delegation/verify.py AC-06</code>. Output (shortened):</p>
+<pre>PASS  AC-06  Revocation of the root grant
+  delegate agent_001 → agent_003, actions ['service_desk:ticket.read'], ttl 30 at 09:00:00
+    actual:   status="CREATED", reason_code="DELEGATED"
+  revoke_grant {"id": "grant_001"}
+    actual:   value=true
+  authorize agent_003, service_desk:ticket.read, task_001 at 09:10:00
+    expected: decision="DENY", granted_actions=[], reason_code="GRANT_REVOKED", failed_at="agent_001"
+    actual:   decision="DENY", granted_actions=[], reason_code="GRANT_REVOKED", failed_at="agent_001"</pre>
+<h2>5.3 Results</h2>
+<p>All 20 criteria passed (76 of 76 checked steps, Python 3.13.1, Windows). In every row of Table 5 the actual result was equal to the expected one. The generated file <code>docs/pa2/verification_results.md</code> shows the input, the expected and the actual values of every step.</p>
+<p class="cap">Table 5. Results of the acceptance criteria</p>
+<table><thead><tr><th style="width:9%">ID</th><th>Input or condition</th><th>Expected and actual result</th><th style="width:8%">Status</th></tr></thead><tbody>
+<tr><td>AC-01</td><td>The helper uses a delegated action</td><td><code>ALLOW</code>, chain of two agents</td><td>PASS</td></tr>
+<tr><td>AC-02</td><td>The helper requests an action that was not delegated</td><td><code>ACTION_NOT_ALLOWED</code></td><td>PASS</td></tr>
+<tr><td>AC-03</td><td>Read, create and delete are delegated; the delegator may not delete</td><td><code>ACTIONS_EXCEED_PARENT</code>, excess: delete</td><td>PASS</td></tr>
+<tr><td>AC-04</td><td>30 minutes at 09:45, grant until 10:00</td><td>Until 10:00; <code>ALLOW</code> at 09:59:59, <code>EXPIRED</code> at 10:00:00</td><td>PASS</td></tr>
+<tr><td>AC-05</td><td>Last second of a delegation until 09:30</td><td><code>ALLOW</code> at 09:29:59, <code>EXPIRED</code> at 09:30:00</td><td>PASS</td></tr>
+<tr><td>AC-06</td><td>The root grant is revoked</td><td><code>GRANT_REVOKED</code> for the helper</td><td>PASS</td></tr>
+<tr><td>AC-07</td><td>One of two branches is revoked</td><td><code>GRANT_REVOKED</code> below it, <code>ALLOW</code> in the other</td><td>PASS</td></tr>
+<tr><td>AC-08</td><td>Second and third delegation in a chain</td><td><code>CREATED</code>, then <code>DEPTH_EXCEEDED</code></td><td>PASS</td></tr>
+<tr><td>AC-09</td><td>Delegation back to the delegator and to itself</td><td><code>CYCLE_DETECTED</code></td><td>PASS</td></tr>
+<tr><td>AC-10</td><td>Second delegation to the same agent before and after expiry</td><td><code>ALREADY_DELEGATED</code>, then <code>CREATED</code></td><td>PASS</td></tr>
+<tr><td>AC-11</td><td>Low trust level in the middle of the chain</td><td><code>TRUST_TOO_LOW</code>, middle agent named</td><td>PASS</td></tr>
+<tr><td>AC-12</td><td>The middle agent is deactivated</td><td><code>AGENT_INACTIVE</code>, middle agent named</td><td>PASS</td></tr>
+<tr><td>AC-13</td><td>Six requests of root holders</td><td>Same as from the Permission Engine</td><td>PASS</td></tr>
+<tr><td>AC-14</td><td>Eight malformed delegation requests</td><td><code>INVALID_REQUEST</code>, nothing stored</td><td>PASS</td></tr>
+<tr><td>AC-15</td><td>Four kinds of damage in <code>delegations.json</code></td><td><code>REGISTRY_INVALID</code> or <code>BROKEN_CHAIN</code></td><td>PASS</td></tr>
+<tr><td>AC-16</td><td>Actions and time extended in the file</td><td><code>ACTION_NOT_ALLOWED</code>, <code>EXPIRED</code></td><td>PASS</td></tr>
+<tr><td>AC-17</td><td>Different order and repetition of actions</td><td>Identical records</td><td>PASS</td></tr>
+<tr><td>AC-18</td><td>Five operations</td><td>Five journal records in the same order</td><td>PASS</td></tr>
+<tr><td>AC-19</td><td>Extra keys in the request</td><td>No effect on the record</td><td>PASS</td></tr>
+<tr><td>AC-20</td><td>The root grant is replaced</td><td>Old delegation: <code>BROKEN_CHAIN</code>; a new one works</td><td>PASS</td></tr></tbody></table>
+<p>The complete test suite has 108 tests, and all of them pass: 56 for the new module and 52 for Practical Assignment 1. NFR-3 and NFR-5 are checked by component tests. For NFR-4, a comparison with the tag <code>final-v1</code> shows no changes in the four files of the decision path.</p>
+<p><b>Quality of the tests.</b> The script <code>examples/delegation/mutation_check.py</code> introduces 21 deliberate errors into copies of the code, one at a time, for example a check of the last link only. At first the tests noticed 17 of them. After four test cases were added, all 21 are noticed.</p>
+<h2>5.4 Defects and corrections</h2>
+<table><thead><tr><th style="width:7%">ID</th><th>Defect</th><th>Correction</th><th>Repeated check</th></tr></thead><tbody>
+<tr><td>D-1</td><td>Journal records of <code>delegate</code> had no chain, although FR-11 requires it. The acceptance criteria did not detect this; it was found by comparing the code with the specification</td><td>The result of <code>delegate</code> now contains the chain; a test was written first and failed</td><td>Passed</td></tr>
+<tr><td>D-2</td><td>Assignment 1: a request with a character that cannot be encoded in UTF-8 stopped the Permission Engine and left no audit record</td><td>The Audit Logger writes ASCII escapes</td><td>Passed</td></tr>
+<tr><td>D-3</td><td>Assignment 1: <code>pytest</code> did not start, because the path to the source code had been removed from <code>pytest.ini</code></td><td>The setting was restored</td><td>Passed</td></tr></tbody></table>
+<p>One requirement was corrected during development. FR-10 originally excluded exceptions for all operations. <code>revoke</code> now raises an error if the file is damaged, because the answer <code>false</code> would mean "no such delegation" and hide the failure from the administrator. The original wording is kept in section 8 of the specification.</p>
+
+<h1>6. Conclusions</h1>
+<p><b>How the requirements influenced the architecture.</b> The observation that a helper keeps access after the main agent is stopped led to FR-8. FR-8 and FR-7 require the current state of the whole chain, and this decided the choice between a copied grant and a linked chain. The requirement to test the rules without files (NFR-3) separated the Policy from the Store and the Chain Resolver.</p>
+<p><b>What shows that the requirements are met.</b> All 20 acceptance criteria passed, and every functional requirement is covered by at least one of them. AC-06 shows directly that the problem of observation O&#8209;2 is solved. The mutation check shows that the tests react to errors in the main rules.</p>
+<p><b>Remaining limitations.</b></p>
+<ul><li>Agents are not authenticated: the module trusts the identifier in a request and relies on the host application to verify it.</li>
+<li>Records are not signed. A complete, consistent delegation added directly to the file would be accepted, although only within the rights and the time of the delegator.</li>
+<li>There is no lock between processes, so simultaneous changes can be lost. The journal is an ordinary file that can be edited.</li>
+<li>A damaged <code>delegations.json</code> blocks all requests to the module. This is safe, but it reduces availability.</li>
+<li>The requests are simulated, and the same assistant wrote the code and the tests; an independent review of the tests would strengthen the result.</li></ul>
+
+<h1>Use of AI</h1>
+<p>Claude Code with the model Claude Opus 5.6 reviewed the project, proposed the draft requirements and the ADR, and wrote the code, the tests and the text of this report. The student chose the module and decided how it handles excess actions and revocation. The prompts and decisions are in <code>docs/pa2/ai_prompts.md</code>; the work is recorded in entries 9 to 13 of <code>docs/dev_log.md</code>.</p>
+<h1>References</h1>
+<ol style="margin:0;padding-left:18pt"><li>Hilburn, T. B., and Towhidnejad, M. <i>Software Engineering Practice: A Case Study Approach.</i> CRC Press, 2021.</li>
+<li>Richards, M., and Ford, N. <i>Fundamentals of Software Architecture: An Engineering Approach.</i> O'Reilly, 2020.</li>
+<li>Shostack, A. <i>Threat Modeling: Designing for Security.</i> Wiley, 2014.</li></ol>
+</body></html>
