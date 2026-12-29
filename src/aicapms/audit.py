@@ -28,7 +28,8 @@ class AuditLogger:
             "reason_code": result.get("reason_code"),
         }
         with open(self._log_path, "a", encoding="utf-8") as f:
-            f.write(json.dumps(record, ensure_ascii=False) + "\n")
+            # ASCII escapes: an unpaired surrogate in a request cannot be encoded as UTF-8.
+            f.write(json.dumps(record) + "\n")
 
     def read_all(self):
         if not os.path.exists(self._log_path):

@@ -4,7 +4,7 @@ Agent Identity & Context-Aware Permission Management System.
 
 A research prototype that decides whether an autonomous AI agent may perform an action in a corporate system on behalf of a user. An agent receives only the permissions that the initiating user, the agent itself and the current task allow at the same time, and only for a limited time.
 
-Course: AI-assisted Software Development, Practical Assignment 1 (Context Engineering & AI-Assisted Development).
+Course: AI-assisted Software Development, Practical Assignments 1 (Context Engineering) and 2 (Specification-Driven Development).
 The project is connected to the master's thesis topic: identification and authorization of autonomous AI agents in corporate systems.
 
 ## How it works
@@ -49,7 +49,7 @@ If PowerShell blocks the activation script, run once: `Set-ExecutionPolicy Remot
 pytest
 ```
 
-Development tests are in `tests/dev/`. The evaluation tests used in the experiment are kept separately and are added to the repository after the experiment is finished.
+Development tests are in `tests/dev/`. The evaluation tests of the experiment are in `tests/eval/`; they were kept outside the repository until the experiment was finished.
 
 ## Demo
 

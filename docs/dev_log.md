@@ -66,7 +66,7 @@ Rules: times are your real measurements. Never estimate retroactively and never 
 - **Context:** experiment/contexts/context_A.md (only this text was sent, in a new chat).
 - **Times:** implementation 1 min, verification 0.75 min, correction 0 min (total 1.75 min). 
 - **Defects found:** None (10 of 10 evaluation tests passed on the first response).
-- **Decision and verification:** pytest on commit 1fbc2b0 (branch exp-a): 10 passed, 0 failed. Output file: eval_output_A2.txt. The code was checked for the presence of the `_deny` helper: `git show 1fbc2b0:src/aicapms/evaluate.py | Select-String "_deny"`. Previous attempt (commit 482d056) is not used in the comparison because its origin was not verified.
+- **Decision and verification:** pytest on commit 1fbc2b0 (branch exp-a): 10 passed, 0 failed. Output file: experiment/runs/A2/eval_output.txt. The code was checked for the presence of the `_deny` helper: `git show 1fbc2b0:src/aicapms/evaluate.py | Select-String "_deny"`. Previous attempt (commit 482d056) is not used in the comparison because its origin was not verified.
 
 ## Entry 7: Experiment B (extended context)
 
@@ -76,7 +76,7 @@ Rules: times are your real measurements. Never estimate retroactively and never 
 - **Context:** experiment/contexts/context_B.md (only this text was sent, in a new chat).
 - **Times:** implementation 1.12 min, verification 0.61 min, correction 0 min (total 1.73 min).
 - **Defects found:** None (10 of 10 evaluation tests passed on the first response).
-- **Decision and verification:** pytest on commit bb29cfd (branch exp-b): 10 passed, 0 failed. Output file: eval_output_B2.txt. Previous attempt (commit 9170a71) is not used in the comparison.
+- **Decision and verification:** pytest on commit bb29cfd (branch exp-b): 10 passed, 0 failed. The original output file was not saved to the repository; a repeated run of 29.12.2026 is in experiment/runs/B2/eval_output_rerun.txt. Previous attempt (commit 9170a71) is not used in the comparison.
 
 ## Entry 8: Selection and integration
 
@@ -88,4 +88,25 @@ Rules: times are your real measurements. Never estimate retroactively and never 
 
 ---
 
-**Limitations (summary):** Both implementations passed all 10 tests. The `_deny` structure in the generated code of B matches the helper function from `permission_engine.py`, which is included in Context B; this is a plausible explanation but was not independently verified. Two earlier runs on the same branches were replaced and are excluded. Only one run per condition was made, so the result cannot be generalised. The evaluation tests were drafted with AI assistance in a conversation that also contained discussion of the project (see Entry 3).
+**Limitations (summary):** Both implementations passed all 10 tests. The `_deny` helper appears in the generated code of both A and B (corrected on 29.12.2026, see Entry 9), so it does not show an influence of Context B. Two earlier runs on the same branches were replaced and are excluded. Only one run per condition was made, so the result cannot be generalised. The evaluation tests were drafted with AI assistance in a conversation that also contained discussion of the project (see Entry 3).
+
+---
+
+# Practical Assignment 2
+
+Entries 9 to 13 describe one working session of 29.12.2026 with Claude Code (model Claude Opus 5.6). The assistant wrote the code and the documents; the student chose the module and made the decisions marked "student" in docs/pa2/ai_prompts.md. Times of the session are taken from the timestamps of the Git commits, not from a stopwatch.
+
+## Entry 9: Review of the Practical Assignment 1 project
+
+- **Task:** check the existing project before extending it.
+- **AI tool and model:** Claude Code, Claude Opus 5.6.
+- **Approach:** Code Review.
+- **Context:** the whole repository; the evaluation tests (the A/B experiment is finished).
+- **Defects found and corrected:**
+  1. `pytest` stopped with `ModuleNotFoundError: No module named 'aicapms'`: commit 88c7eac had removed `pythonpath` and `testpaths` from pytest.ini. Restored.
+  2. `PermissionEngine.authorize` raised `UnicodeEncodeError` and wrote no audit record when an identifier contained an unpaired surrogate (`"\ud800"`). This violated section 9.4 of the specification and AC-05. The Audit Logger now writes ASCII escapes; a regression test was added.
+  3. The report stated that the `_deny` helper appears only in the response for B. It is also in the response for A (experiment/runs/A2/response_raw.md). The statement and the conclusion drawn from it were corrected.
+  4. The evaluation tests were not in the repository. Added as tests/eval/; only the path to the data directory in conftest.py was changed.
+  5. requirements.txt was saved in UTF-16; converted to UTF-8 with the same versions.
+  6. results_table.md and the chart did not match results.json; the regenerated versions are now committed. The measurements themselves were not changed.
+- **Decision and verification:** 52 tests pass (42 development, 10 evaluation).

@@ -174,3 +174,10 @@ def test_malformed_result_of_decision_function_is_denied(data_dir, log_path):
         decision_function=lambda context, now: "ALLOW",
     )
     assert_result(engine.authorize(make_request(), NOW), "DENY", [], "DECISION_ERROR")
+
+
+def test_request_with_unencodable_text_is_denied_and_logged(engine, log_path):
+    req = make_request()
+    req["agent_id"] = "\ud800"   # valid in JSON as an escape, not encodable as UTF-8
+    assert_result(engine.authorize(req, NOW), "DENY", [], "UNKNOWN_AGENT")
+    assert len(AuditLogger(log_path).read_all()) == 1

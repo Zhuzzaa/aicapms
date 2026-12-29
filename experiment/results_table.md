@@ -8,7 +8,7 @@
 |   of which Logic | 0 | 0 |
 |   of which Format | 0 | 0 |
 |   of which Integration | 0 | 0 |
-| Implementation time, min | 1 | 1 |
-| Verification time, min | 0.75 | 0.75 |
+| Implementation time, min | 1 | 1.12 |
+| Verification time, min | 0.75 | 0.61 |
 | Correction time, min | 0 | 0 |
-| Total Development Time, min | 1.75 | 1.75 |
+| Total Development Time, min | 1.75 | 1.73 |

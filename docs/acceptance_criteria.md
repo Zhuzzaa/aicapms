@@ -1,8 +1,8 @@
 # Acceptance Criteria
 
-Status: DRAFT. Rewrite each criterion in your own words before the first AI coding session, and make sure you can explain why it is there.
+Status: final for Practical Assignment 1. The criteria of Practical Assignment 2 are in [pa2/specification.md](pa2/specification.md).
 
-Each criterion must be verifiable independently, in about a minute. "Covered by" names the development tests that check it. Evaluation tests (kept private) check the same criteria with different inputs.
+Each criterion must be verifiable independently, in about a minute. "Covered by" names the development tests that check it. Evaluation tests (`tests/eval/`, kept private until the experiment was finished) check the same criteria with different inputs.
 
 ## Initial prototype (Week 1)
 

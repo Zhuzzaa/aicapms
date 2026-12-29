@@ -21,7 +21,7 @@ The prototype AICAPMS decides, for every request of an agent, whether the reques
 
 ### 2.1 Acceptance criteria
 
-The initial list of criteria was drafted with AI assistance before the first generation session and then reviewed by the student. [[FILL: state honestly which criteria or parts you wrote or changed yourself.]]
+The initial list of criteria was drafted with AI assistance before the first generation session and then reviewed by the student. The student rewrote the wording of the criteria, removed the criteria about CRUD operations that did not relate to the experiment, and added checks for the grant and the expiry time (development log, Entry 3).
 
 | ID | Criterion |
 |---|---|
@@ -46,7 +46,7 @@ The full list with the way of checking each criterion is in `docs/acceptance_cri
 
 **Development tests** (`tests/dev/`, shown to the AI in Context B): 41 tests in total. For `evaluate` they include two typical cases (all permissions present; the agent lacks the permission), two boundary cases (trust level equal to sensitivity; one second before expiry), two invalid inputs (missing `resource`; trust level 4) and additional tests on grants, order of checks and purity. Expected results are derived from the table of checks in the specification.
 
-**Evaluation tests** (10, written by the student before the generation runs and not included in either context; see the disclosure in section 5, question 5):
+**Evaluation tests** (10, prepared by the student with AI assistance before the generation runs and not included in either context; see the disclosure in section 5, question 5):
 
 | ID | Category | Case | Expected result |
 |---|---|---|---|
@@ -89,7 +89,14 @@ Running `python demo.py` in baseline mode shows why the experimental function is
 | Read payroll data (the agent has no such right) | DENY |
 | Create a ticket after the grant has expired | ALLOW (the expired grant is ignored) |
 
-After integration of the selected function, `python demo.py --evaluate` gives: [[FILL: paste the output of the command, or the table of results for the four scenarios.]]
+After integration of the selected function, `python demo.py --evaluate` gives:
+
+| Scenario | Result with `evaluate` |
+|---|---|
+| Create a ticket (user, agent and task allow it) | ALLOW, AUTHORIZED |
+| Delete a ticket (only the agent has this right) | DENY, ACTION_NOT_ALLOWED |
+| Read payroll data (the agent has no such right) | DENY, TRUST_TOO_LOW (this check precedes the permission check) |
+| Create a ticket after the grant has expired | DENY, EXPIRED |
 
 ## 4. Experimental setup
 
@@ -103,7 +110,7 @@ After integration of the selected function, `python demo.py --evaluate` gives: [
 |---|---|
 | Independent | Amount of project context (A or B) |
 | Dependent | TPR, ND (by category), TDT |
-| Controlled | AI model: ChatGPT [[FILL: version as shown in the interface]]; temporary chat in incognito mode with memory disabled; only the context text sent; task text; function interface; starting commit `baseline-v1`; set of evaluation tests; first-response-only rule |
+| Controlled | AI model: ChatGPT, GPT-6 Luna; temporary chat in incognito mode with memory disabled; only the context text sent; task text; function interface; starting commit `baseline-v1`; set of evaluation tests; first-response-only rule |
 
 **Conditions.**
 
@@ -117,7 +124,7 @@ After integration of the selected function, `python demo.py --evaluate` gives: [
 | Development tests | no | yes |
 | Data format examples | no | yes |
 
-**Procedure.** Both sessions started from the same commit, in new temporary chats with memory disabled, with the same model. Only the first response was used. Prompts, raw responses and original implementations were saved before any correction (`experiment/runs/`). Both solutions were run against the same 10 evaluation tests. Dates of the two runs: [[FILL: dates]]. Defects were then corrected independently and the time of each phase was recorded.
+**Procedure.** Both sessions started from the same commit, in new temporary chats with memory disabled, with the same model. Only the first response was used. Prompts, raw responses and original implementations were saved before any correction (`experiment/runs/`). Both solutions were run against the same 10 evaluation tests. Both runs were made on 26 December 2026 (A at 11:25, B at 12:50). Defects were then corrected independently and the time of each phase was recorded.
 
 **Metrics.** TPR = passed / total x 100%. ND = number of distinct root-cause defects (several failing tests with one cause count once), classified by the location of the root cause as Logic, Format or Integration. TDT = implementation + verification + correction time in minutes.
 
@@ -148,9 +155,9 @@ Both implementations passed all 10 evaluation tests on the first generated respo
 
 3. *Which solution required less time?* A required 1.75 min in total and B 1.73 min, a difference of 0.02 min, which is not meaningful at this scale and from single runs. B was faster in verification (0.61 min against 0.75 min) but slower in implementation (1.12 min against 1 min).
 
-4. *Which context elements influenced the result?* We cannot identify which elements of context B influenced the output. Context B contains the existing `permission_engine.py`, which defines a helper `_deny`; the generated code of B uses a helper with the same name and structure. This is an observation, not a proven causal link. The _deny helper does not appear in the response for A; it appears only in B.
+4. *Which context elements influenced the result?* We cannot identify which elements of context B influenced the output. Context B contains the existing `permission_engine.py`, which defines a helper `_deny`, and the generated code of B uses a helper with the same name and structure. However, the response for A (`experiment/runs/A2/response_raw.md`) also defines `_deny`, although Context A does not contain this code. The helper is therefore not evidence of an influence of Context B.
 
-5. *What are the limitations of the experiment?* One run per condition, so the result may not reproduce across generations. Ten evaluation tests give a coarse TPR scale, where each test is 10 percentage points. The study used one function, one model (ChatGPT-6, Luna), and a task that was fully specified in both contexts. The Integration category was empty, and defect classification was done by a single evaluator. The evaluation tests were drafted by the student with AI assistance in a conversation that also contained discussion of the project; this deviates from the protocol, which requires that they are not shown to the AI, and it is disclosed here for that reason. Timing method: Timings were measured with a stopwatch during each phase. Earlier generation attempts on the same branches (482d056 for A and 9170a71 for B) were replaced and are excluded, because their origin could not be fully verified.
+5. *What are the limitations of the experiment?* One run per condition, so the result may not reproduce across generations. Ten evaluation tests give a coarse TPR scale, where each test is 10 percentage points. The study used one function, one model (GPT-6 Luna), and a task that was fully specified in both contexts. The Integration category was empty, and defect classification was done by a single evaluator. The evaluation tests were drafted by the student with AI assistance in a conversation that also contained discussion of the project; this deviates from the protocol, which requires that they are not shown to the AI, and it is disclosed here for that reason. Timing method: Timings were measured with a stopwatch during each phase. Earlier generation attempts on the same branches (482d056 for A and 9170a71 for B) were replaced and are excluded, because their origin could not be fully verified.
 
 **Selected solution.** TPR and ND are equal for A and B, so the decision is made by total development time: B (1.73 min) is lower than A (1.75 min), and B is selected. The selected version is commit bb29cfd0189e790f3353523457515ce0fdf0d542 (branch `exp-b`). It was integrated into `main` as commit a2598e21aca6b1ac32d2ad9c426929c37a5f4239. After integration all 41 development tests and all 10 evaluation tests pass.
 
