@@ -128,3 +128,13 @@ NFR-3, NFR-4 and NFR-5 are checked by separate tests, because they describe the 
 - Authentication of agents. `delegator_id` and `agent_id` are accepted as sent; the host application must verify them.
 - Simultaneous writes from several processes. The JSON files are written atomically, but there is no lock between processes.
 - Damage to the registries of Practical Assignment 1 (`users.json`, `agents.json`, `resources.json`) is handled as in docs/spec.md, section 9.4: errors of reading these files are not hidden.
+
+## 8. Changes made during development
+
+The original wording above is kept; the wording below is valid.
+
+| # | Original | Valid wording | Reason |
+|---|---|---|---|
+| S-1 | FR-10: "Malformed requests and damaged stored records ... do not raise an exception." | This applies to `delegate` and `authorize`. `revoke` raises `ValueError` for a wrong time format and `RegistryError` for a damaged `delegations.json`. | `revoke` returns `true` or `false`. If it returned `false` for a damaged file, the administrator would read it as "no such delegation" and would not know that the revocation had failed. |
+| S-2 | Section 2: the output of `delegate` is `status`, `reason_code`, `delegation`, `excess_actions` | The output also contains `chain`: the agents from the root to the delegator, or an empty list if the chain could not be built. | FR-11 requires the chain in the journal, but the first implementation had no chain in `DELEGATE` records (defect D-1 in the report). |
+| S-3 | FR-11: every record contains "the result and the chain" | A `REVOKE` record contains the identifier of the delegation and its participants, without a chain. | A revocation is an operation on one record; the chain is not evaluated. |

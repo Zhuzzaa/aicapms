@@ -1,0 +1,5 @@
+[
+  {"id": "knowledge_base", "sensitivity": 1},
+  {"id": "service_desk", "sensitivity": 2},
+  {"id": "payroll_db", "sensitivity": 3}
+]

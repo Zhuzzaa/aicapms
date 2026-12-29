@@ -1,0 +1,4 @@
+[
+  {"id": "user_001", "permissions": ["service_desk:ticket.read", "service_desk:ticket.create",
+                                     "knowledge_base:article.read", "payroll_db:record.read"]}
+]
